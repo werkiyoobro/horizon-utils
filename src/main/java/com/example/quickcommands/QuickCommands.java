@@ -17,7 +17,7 @@ public class QuickCommands implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Загрузка QuickCommands...");
         
-        // Загружаем сохраненные команды из файла
+        // Загружаем сохраненные команды
         ConfigManager.load();
 
         // Регистрируем кнопку открытия меню
@@ -26,26 +26,24 @@ public class QuickCommands implements ClientModInitializer {
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_N,
                 KeyBinding.Category.MISC
-        ))
+        ));
 
-                    // Следим за нажатиями каждый тик игры
+        // Следим за нажатиями
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // 1. Открытие меню
+            // Открытие меню
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new MainScreen());
                 }
             }
 
-            // 2. Отправка команд
+            // Отправка команд
             if (client.player != null && client.currentScreen == null) {
                 for (ConfigManager.CommandEntry entry : ConfigManager.getCommands()) {
                     if (!entry.enabled) continue;
 
-                    // ИСПРАВЛЕНИЕ: убрали .getHandle(), теперь передаем просто client.getWindow()
                     if (InputUtil.isKeyPressed(client.getWindow(), entry.keyCode)) {
                         
-                        // Проверяем модификаторы (тоже убрали getHandle)
                         boolean ctrl = InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL) || InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL);
                         boolean alt = InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_LEFT_ALT) || InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_RIGHT_ALT);
                         boolean shift = InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT) || InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
