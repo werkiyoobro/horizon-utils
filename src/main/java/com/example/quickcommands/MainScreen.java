@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.client.util.InputUtil;
 
 public class MainScreen extends Screen {
     public MainScreen() {
@@ -23,7 +24,7 @@ public class MainScreen extends Screen {
             int finalI = i;
             this.addDrawableChild(ButtonWidget.builder(Text.literal("X"), button -> {
                 ConfigManager.removeCommand(finalI);
-                this.client.setScreen(new MainScreen()); // Перезагрузка меню
+                if (this.client != null) this.client.setScreen(new MainScreen());
             }).dimensions(this.width / 2 + 155, y, 20, 20).build());
             
             y += 25;
