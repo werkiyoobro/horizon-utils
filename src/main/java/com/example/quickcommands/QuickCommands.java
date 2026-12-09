@@ -1,6 +1,7 @@
 package com.example.quickcommands;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -16,13 +17,20 @@ public class QuickCommands implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Загрузка QuickCommands...");
 
-        // В новых версиях Fabric категория - это объект, а не просто строка.
-        // Используем стандартную категорию "Разное" (MISC), чтобы избежать ошибки.
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.quickcommands.open_menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_N,
-                KeyBinding.Category.MISC // <--- Вот наше исправление!
+                KeyBinding.Category.MISC
         ));
+
+        // ЭТОТ БЛОК ОТКРЫВАЕТ МЕНЮ ПРИ НАЖАТИИ
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new MainScreen());
+                }
+            }
+        });
     }
 }
