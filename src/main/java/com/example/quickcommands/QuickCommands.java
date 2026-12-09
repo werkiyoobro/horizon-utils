@@ -17,6 +17,10 @@ public class QuickCommands implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Загрузка QuickCommands...");
 
+        // ВОТ СЮДА ДОБАВЛЯЕМ ЭТУ СТРОЧКУ:
+        ConfigManager.load(); 
+        
+        // А это регистрация кнопки (у тебя уже есть):
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.quickcommands.open_menu",
                 InputUtil.Type.KEYSYM,
@@ -24,7 +28,7 @@ public class QuickCommands implements ClientModInitializer {
                 KeyBinding.Category.MISC
         ));
 
-        // ЭТОТ БЛОК ОТКРЫВАЕТ МЕНЮ ПРИ НАЖАТИИ
+        // И блок ClientTickEvents (у тебя уже есть):
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
