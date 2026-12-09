@@ -14,30 +14,22 @@ public class MainScreen extends Screen {
     @Override
     protected void init() {
         int centerX = this.width / 2;
-        int centerY = this.height / 2;
         
-        // 1. Кнопка "+" на самом верху (как на твоем рисунке)
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("§a+"), button -> {
+        // Кнопка "+" на самом верху (как на твоем рисунке)
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§a+ Добавить команду"), button -> {
             if (this.client != null) this.client.setScreen(new AddCommandScreen(this));
-        }).dimensions(centerX - 100, 30, 200, 20).build());
+        }).dimensions(centerX - 100, 40, 200, 20).build());
 
-        // 2. Список команд
-        int y = 70;
+        // Список команд
+        int y = 80;
         for (int i = 0; i < ConfigManager.getCommands().size(); i++) {
             ConfigManager.CommandEntry entry = ConfigManager.getCommands().get(i);
             
-            // Получаем название клавиши
             String keyName = InputUtil.Type.KEYSYM.createFromCode(entry.keyCode).getLocalizedText().getString();
-            
-            // Формируем текст: черный цвет (или темно-серый), клавиша в скобках, стрелочка и команда
             String text = "§0[" + keyName + "] -> " + entry.command;
 
-            // Сама плашка команды (просто текст, отрисованный в render)
-            // Но чтобы на нее можно было нажать, мы делаем невидимую кнопку поверх
-            
             // Кнопка-карандаш (редактирование)
             this.addDrawableChild(ButtonWidget.builder(Text.literal("§e✏"), button -> {
-                // В будущем тут будет открытие экрана редактирования
                 if (this.client != null) this.client.setScreen(new AddCommandScreen(this)); 
             }).dimensions(centerX + 50, y - 2, 20, 20).build());
 
@@ -45,7 +37,7 @@ public class MainScreen extends Screen {
             int finalI = i;
             this.addDrawableChild(ButtonWidget.builder(Text.literal("§c✖"), button -> {
                 ConfigManager.removeCommand(finalI);
-                if (this.client != null) this.client.setScreen(new MainScreen()); // Перезагрузка меню
+                if (this.client != null) this.client.setScreen(new MainScreen()); 
             }).dimensions(centerX + 75, y - 2, 20, 20).build());
 
             y += 25;
@@ -54,24 +46,23 @@ public class MainScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Отрисовка темно-синего фона (как на твоем рисунке)
-        context.fill(0, 0, this.width, this.height, 0xCC2B3A5A); // Цвет с прозрачностью
+        // 1. Отрисовка стандартного непрозрачного фона (как в настройках игры)
+        this.renderBackground(context, mouseX, mouseY, delta);
 
-        // Отрисовка заголовка
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 0xFFFFFF);
+        // 2. Отрисовка заголовка
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, 0xFFFFFF);
 
-        // Отрисовка списка команд (черным текстом)
+        // 3. Отрисовка списка команд
         int centerX = this.width / 2;
-        int y = 70;
+        int y = 80;
         for (int i = 0; i < ConfigManager.getCommands().size(); i++) {
             ConfigManager.CommandEntry entry = ConfigManager.getCommands().get(i);
             String keyName = InputUtil.Type.KEYSYM.createFromCode(entry.keyCode).getLocalizedText().getString();
             String text = "[" + keyName + "] -> " + entry.command;
 
-            // Рисуем черный текст слева (с небольшим отступом от центра)
-            context.drawTextWithShadow(this.textRenderer, text, centerX - 95, y, 0x000000);
+            // Рисуем текст белым цветом (0xFFFFFF), так как фон теперь темный
+            context.drawTextWithShadow(this.textRenderer, text, centerX - 95, y, 0xFFFFFF);
             
-            // Отрисовка галочки вкл/выкл (опционально)
             if (!entry.enabled) {
                 context.drawTextWithShadow(this.textRenderer, "§c[ВЫКЛ]", centerX - 95, y + 10, 0xFF0000);
             }
@@ -79,12 +70,12 @@ public class MainScreen extends Screen {
             y += 25;
         }
 
-        // Отрисовка кнопок (вызывается автоматически, но super.render нужен)
+        // 4. Отрисовка кнопок
         super.render(context, mouseX, mouseY, delta);
     }
     
     @Override
     public boolean shouldPause() {
-        return false; // Чтобы игра не ставилась на паузу при открытии меню (для серверов)
+        return false; 
     }
 }
