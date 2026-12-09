@@ -16,11 +16,13 @@ public class QuickCommands implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Загрузка QuickCommands...");
 
+        // В новых версиях Fabric категория - это объект, а не просто строка.
+        // Используем стандартную категорию "Разное" (MISC), чтобы избежать ошибки.
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.quickcommands.open_menu",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_N,
-                "category.quickcommands"
+                KeyBinding.Category.MISC // <--- Вот наше исправление!
         ));
     }
 }
