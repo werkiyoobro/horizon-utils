@@ -16,7 +16,7 @@ public class MainScreen extends Screen {
         int y = 40;
         for (int i = 0; i < ConfigManager.getCommands().size(); i++) {
             ConfigManager.CommandEntry entry = ConfigManager.getCommands().get(i);
-            String keyName = InputUtil.fromKeyCode(entry.keyCode, 0).getLocalizedText().getString();
+            String keyName = InputUtil.Type.KEYSYM.createFromCode(entry.keyCode).getLocalizedText().getString();
             String text = (entry.enabled ? "§a[ON] " : "§c[OFF] ") + "[" + keyName + "] -> " + entry.command;
             
             this.addDrawableChild(ButtonWidget.builder(Text.literal(text), button -> {}).dimensions(this.width / 2 - 150, y, 300, 20).build());
