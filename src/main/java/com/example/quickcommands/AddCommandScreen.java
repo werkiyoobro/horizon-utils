@@ -48,7 +48,7 @@ public class AddCommandScreen extends Screen {
     public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
         if (this.waitingForKey) {
             this.selectedKey = input.key();
-            String keyName = InputUtil.fromKeyCode(this.selectedKey, 0).getLocalizedText().getString();
+            InputUtil.Type.KEYSYM.createFromCode(this.selectedKey)
             this.keyButton.setMessage(Text.literal("Кнопка: " + keyName));
             this.waitingForKey = false;
             return true;
