@@ -17,18 +17,8 @@
 	"entrypoints": {
 		"main": [
 			"com.example.quickcommands.QuickCommands"
-		],
-		"client": [
-		"com.example.quickcommands.QuickCommandsClient"
 		]
 	},
-	"mixins": [
-		"quickcommands.mixins.json",
-		{
-			"config": "quickcommands.client.mixins.json",
-			"environment": "client"
-		}
-	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~1.21.11",
