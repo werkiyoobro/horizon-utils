@@ -37,8 +37,8 @@ public class MainScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // В новых версиях renderBackground уже вызывается внутри super.render
+        super.render(context, mouseX, mouseY, delta); 
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, 0xFFFFFF);
-        super.render(context, mouseX, mouseY, delta);
     }
 }
