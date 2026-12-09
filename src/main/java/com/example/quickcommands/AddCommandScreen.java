@@ -45,15 +45,15 @@ public class AddCommandScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
         if (this.waitingForKey) {
-            this.selectedKey = keyCode;
-            String keyName = InputUtil.fromKeyCode(keyCode, scanCode).getLocalizedText().getString();
+            this.selectedKey = input.key();
+            String keyName = InputUtil.fromKeyCode(this.selectedKey, 0).getLocalizedText().getString();
             this.keyButton.setMessage(Text.literal("Кнопка: " + keyName));
             this.waitingForKey = false;
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
