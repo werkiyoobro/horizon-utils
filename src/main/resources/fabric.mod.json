@@ -1,22 +1,23 @@
 {
 	"schemaVersion": 1,
-	"id": "quickcommands",
+	"id": "horizon-utils",
 	"version": "${version}",
-	"name": "QuickCommands",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Horizon Utils",
+	"description": "Привязка команд и сообщений к клавишам с удобным меню.",
 	"authors": [
-		"Me!"
+		"werkiyoobro"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/werkiyoobro/horizon-utils",
+		"sources": "https://github.com/werkiyoobro/horizon-utils",
+		"issues": "https://github.com/werkiyoobro/horizon-utils/issues"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/quickcommands/icon.png",
+	"icon": "assets/horizon-utils/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"client": [
-			"com.example.quickcommands.QuickCommands"
+			"com.horizonutils.HorizonUtils"
 		]
 	},
 	"depends": {
