@@ -112,10 +112,14 @@ public final class MusicPlayer {
             stop(client);
             return;
         }
-        long now = System.currentTimeMillis();
-        if (now < endTime) return;
+        if (!hasFinished(client)) return;
 
         // Трек закончился: следующий по очереди, повтор или стоп
+        // Старый звук гасим явно — на случай, если он длиннее заявленной длины
+        if (client.getSoundManager() != null && current != null) {
+            client.getSoundManager().stop(current);
+        }
+
         if (queueIndex + 1 < queue.size()) {
             queueIndex++;
             startSound(client, queue.get(queueIndex));
@@ -140,16 +144,20 @@ public final class MusicPlayer {
 
     /** Играет ли сейчас пластинка. */
     public static boolean isPlaying(MinecraftClient client) {
-        if (current == null) return false;
+        return current != null && !hasFinished(client);
+    }
+
+    /**
+     * Трек закончился? Учитываем и расчётное время, и фактическую остановку звука:
+     * звук часто обрывается чуть раньше endTime, и раньше это «съедало» повтор.
+     */
+    private static boolean hasFinished(MinecraftClient client) {
+        if (current == null) return true;
         long now = System.currentTimeMillis();
-        if (now >= endTime) return false;
-        // Если звук так и не начался (нет ресурсов/звука) — не показываем «играет» вечно
-        if (now - startedAt > 2500L && client != null && client.getSoundManager() != null
-                && !client.getSoundManager().isPlaying(current)) {
-            clearAll();
-            return false;
-        }
-        return true;
+        if (now >= endTime) return true;
+        return now - startedAt > 2500L
+                && client != null && client.getSoundManager() != null
+                && !client.getSoundManager().isPlaying(current);
     }
 
     public static boolean isCurrent(Identifier id) {
