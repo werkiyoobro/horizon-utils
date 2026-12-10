@@ -24,6 +24,6 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QuickCommands-Mod
+          name: Horizon-Utils-Mod
           path: build/libs/*.jar
           
