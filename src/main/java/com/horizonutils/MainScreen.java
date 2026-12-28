@@ -17,13 +17,13 @@ public class MainScreen extends Screen {
     private static final int MUSIC_ROWS = 5;
     private static final int TAB_Y = 28;
     private static final int TAB_HEIGHT = 18;
-    private static final int TAB_WIDTH = 90;
-    private static final int TAB_GAP = 5;
+    private static final int TAB_WIDTH = 67;
+    private static final int TAB_GAP = 4;
     private static final int CONTENT_TOP = 52;
 
-    private enum Tab { COMMANDS, MUSIC, HUD }
+    private enum Tab { COMMANDS, MUSIC, HUD, PVP }
 
-    private static final String[] TAB_LABELS = {"Команды", "Музыка", "FPS и Пинг"};
+    private static final String[] TAB_LABELS = {"Команды", "Музыка", "FPS и Пинг", "PvP"};
 
     private Tab tab = Tab.COMMANDS;
     private int commandScroll = 0;
@@ -68,8 +68,10 @@ public class MainScreen extends Screen {
             this.initCommands(left, top);
         } else if (this.tab == Tab.MUSIC) {
             this.initMusic(left, top);
-        } else {
+        } else if (this.tab == Tab.HUD) {
             this.initHud(left, top);
+        } else {
+            this.initPvp(left, top);
         }
     }
 
@@ -172,6 +174,87 @@ public class MainScreen extends Screen {
         }).dimensions(left + 10 + width + 10, y + 28, width, 20).build());
     }
 
+    private void initPvp(int left, int top) {
+        int y = top + CONTENT_TOP;
+        int columnWidth = (PANEL_WIDTH - 30) / 2; // 135, два столбца с отступами 10/10/10
+        int leftX = left + 10;
+        int rightX = left + 10 + columnWidth + 10;
+
+        // Low Fire: три положения по кругу
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Огонь: " + lowFireName()), button -> {
+                    PvpConfig.cycleLowFire();
+                    this.clearAndInit();
+                }).dimensions(leftX, y, PANEL_WIDTH - 20, 20).build());
+
+        // Ряд 1: Low Shield / Low Totem
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Low Shield: " + onOff(PvpConfig.isLowShield())), button -> {
+                    PvpConfig.toggleLowShield();
+                    this.clearAndInit();
+                }).dimensions(leftX, y + 24, columnWidth, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Low Totem: " + onOff(PvpConfig.isLowTotem())), button -> {
+                    PvpConfig.toggleLowTotem();
+                    this.clearAndInit();
+                }).dimensions(rightX, y + 24, columnWidth, 20).build());
+
+        // Ряд 2: ArmorHUD / Totem Counter
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("ArmorHUD: " + onOff(PvpConfig.isArmorHud())), button -> {
+                    PvpConfig.toggleArmorHud();
+                    this.clearAndInit();
+                }).dimensions(leftX, y + 48, columnWidth, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Totem Counter: " + onOff(PvpConfig.isTotemCounter())), button -> {
+                    PvpConfig.toggleTotemCounter();
+                    this.clearAndInit();
+                }).dimensions(rightX, y + 48, columnWidth, 20).build());
+
+        // Ряд 3: FullBright / Static FOV
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("FullBright: " + onOff(PvpConfig.isFullbright())), button -> {
+                    PvpConfig.toggleFullbright();
+                    this.clearAndInit();
+                }).dimensions(leftX, y + 72, columnWidth, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Static FOV: " + onOff(PvpConfig.isStaticFov())), button -> {
+                    PvpConfig.toggleStaticFov();
+                    this.clearAndInit();
+                }).dimensions(rightX, y + 72, columnWidth, 20).build());
+
+        // Ряд 4: HurtCam / Particle Toggle
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("HurtCam: " + hurtCamName()), button -> {
+                    PvpConfig.cycleHurtCam();
+                    this.clearAndInit();
+                }).dimensions(leftX, y + 96, columnWidth, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(
+                Text.literal("Particle Toggle: " + onOff(PvpConfig.isParticlesEnabled())), button -> {
+                    PvpConfig.toggleParticles();
+                    this.clearAndInit();
+                }).dimensions(rightX, y + 96, columnWidth, 20).build());
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "Вкл" : "Выкл";
+    }
+
+    private static String lowFireName() {
+        return switch (PvpConfig.getLowFire()) {
+            case 0 -> "Без огня";
+            case 1 -> "Мелкий";
+            default -> "Ванильный";
+        };
+    }
+
+    private static String hurtCamName() {
+        float strength = PvpConfig.getHurtCam();
+        if (strength >= 0.75f) return "Обычная";
+        if (strength >= 0.25f) return "Слабая";
+        return "Выкл";
+    }
+
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         // Стандартный фон Майнкрафта (размытый мир) — он виден по краям панели
@@ -196,8 +279,10 @@ public class MainScreen extends Screen {
             this.renderCommands(context, left, top);
         } else if (this.tab == Tab.MUSIC) {
             this.renderMusic(context, left, top);
-        } else {
+        } else if (this.tab == Tab.HUD) {
             this.renderHud(context, left, top);
+        } else {
+            this.renderPvp(context, left, top);
         }
 
         // Кнопки рисуем последними, чтобы они были поверх текста
@@ -306,6 +391,11 @@ public class MainScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, hint, left + 12, top + PANEL_HEIGHT - 23, 0xFF9A9A9A);
     }
 
+    private void renderPvp(DrawContext context, int left, int top) {
+        context.drawTextWithShadow(this.textRenderer, "Настройки применяются сразу",
+                left + 12, top + PANEL_HEIGHT - 23, 0xFF9A9A9A);
+    }
+
     private static String positionName() {
         if (Math.abs(HudConfig.getX() - 1f) < 0.02f && Math.abs(HudConfig.getY()) < 0.02f) {
             return "справа вверху";
@@ -340,7 +430,7 @@ public class MainScreen extends Screen {
         int total = switch (this.tab) {
             case COMMANDS -> ConfigManager.getCommands().size();
             case MUSIC -> this.songs != null ? this.songs.size() : 0;
-            case HUD -> 0;
+            case HUD, PVP -> 0;
         };
         int maxScroll = Math.max(0, total - rows);
         if (maxScroll <= 0) {

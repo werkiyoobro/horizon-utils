@@ -3,7 +3,7 @@
 	"id": "horizon-utils",
 	"version": "${version}",
 	"name": "Horizon Utils",
-	"description": "Привязка команд к клавишам, проигрыватель пластинок с плейлистами и оверлей FPS/пинга.",
+	"description": "Привязка команд к клавишам, проигрыватель пластинок с плейлистами, оверлей FPS/пинга и вкладка PvP.",
 	"authors": [
 		"werkiyoobro"
 	],
@@ -15,6 +15,9 @@
 	"license": "CC0-1.0",
 	"icon": "assets/horizon-utils/icon.png",
 	"environment": "*",
+	"mixins": [
+		"horizon-utils.mixins.json"
+	],
 	"entrypoints": {
 		"client": [
 			"com.horizonutils.HorizonUtils"

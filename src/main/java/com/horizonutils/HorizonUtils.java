@@ -21,13 +21,16 @@ public class HorizonUtils implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Загрузка Horizon Utils...");
         
-        // Загружаем сохраненные команды и настройки оверлея и музыки
+        // Загружаем сохраненные команды и настройки оверлея, музыки и PvP
         ConfigManager.load();
         HudConfig.load();
         MusicConfig.load();
+        PvpConfig.load();
 
-        // Оверлей FPS/пинга и всплывающие сообщения рисуются поверх ванильного HUD
+        // Оверлей FPS/пинга, ArmorHUD, счётчик тотемов и всплывающие сообщения рисуются поверх ванильного HUD
         HudElementRegistry.addLast(Identifier.of("horizon-utils", "fps_ping"), HudOverlay::render);
+        HudElementRegistry.addLast(Identifier.of("horizon-utils", "armor_hud"), ArmorHud::render);
+        HudElementRegistry.addLast(Identifier.of("horizon-utils", "totem_counter"), TotemCounter::render);
         HudElementRegistry.addLast(Identifier.of("horizon-utils", "notifications"), Notifications::render);
 
         // Регистрируем кнопку открытия меню
